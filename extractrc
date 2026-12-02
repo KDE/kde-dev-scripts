@@ -132,7 +132,7 @@ die "Unknown tag group: '$opt_tag_group', should be one of " . TAG_GROUPS
 
 my $tags = TAG_GROUP->{$opt_tag_group};
 my $extra_tags  = join "", map "|" . quotemeta, @opt_extra_tags;
-my $text_string = qr/($tags$extra_tags)( [^>]*)?>/;    # Precompile regexp
+my $text_string = qr/($tags$extra_tags)(\s[^>]*)?>/;    # Precompile regexp
 my $cstart = $opt_cstart; # no default, selected by language if not given
 my $language = $opt_language || "C++";
 my $ectx_known_exts = join "|", keys %{&ECTX_SPEC};
@@ -326,7 +326,8 @@ for my $file_name ( @ARGV )
            $start_line_no =  $.;
          }
        }
-       else
+       # Keep the line if it ends inside a start tag, its attributes follow
+       elsif ( $string !~ /<(?:$tags$extra_tags)(?:\s[^>]*)?$/o )
        {
          @comments = ();
          $string = "";
